@@ -78,19 +78,25 @@ public class OSMProcessHttpRequestToilets implements IProcessHttpRequest {
                 Toast.makeText(context, ERROR_MSG, Toast.LENGTH_LONG).show();
         }
 
+        List<List<Lavatory>> batches = new ArrayList<>();
         List<Lavatory> lavatoriesBatch = new ArrayList<>();
-        for (Lavatory lavatory : lavatories){  //split into batches of 49 lavatories, which is the max for Nominatim API calls
-            if (lavatoriesBatch.size()<49){
-                lavatoriesBatch.add(lavatory);
-            }
+        for (Lavatory lavatory : lavatories){  //split into batches of 49, the max osm_ids for one Nominatim lookup
+            lavatoriesBatch.add(lavatory);
             if (lavatoriesBatch.size()==49){
-                OSMHttpRequestForAddress addressRequest = new OSMHttpRequestForAddress(context);
-                addressRequest.perform(cityId, lavatoriesBatch);
+                batches.add(lavatoriesBatch);
                 lavatoriesBatch = new ArrayList<>();
             }
         }
-        OSMHttpRequestForAddress addressRequest = new OSMHttpRequestForAddress(context);
-        addressRequest.perform(cityId, lavatoriesBatch);
+        batches.add(lavatoriesBatch);  //remaining batch (kept even when empty to preserve the UI update)
+
+        //Nominatim's usage policy permits at most one request per second. In dense areas a
+        //single search can produce several batches; space the lookups out so we do not
+        //fire them all at once and violate the limit.
+        final Handler handler = new Handler(context.getMainLooper());
+        for (int i = 0; i < batches.size(); i++) {
+            final List<Lavatory> batch = batches.get(i);
+            handler.postDelayed(() -> new OSMHttpRequestForAddress(context).perform(cityId, batch), i * 1200L);
+        }
     }
 
     /**
