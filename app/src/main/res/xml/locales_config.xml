@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Per-app language support (Android 13+, API 33). Lists the locales the app
+     ships translations for, so the system can offer a per-app language picker. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="de" />
+    <locale android:name="cs" />
+    <locale android:name="fr" />
+    <locale android:name="ru" />
+    <locale android:name="be" />
+</locale-config>
