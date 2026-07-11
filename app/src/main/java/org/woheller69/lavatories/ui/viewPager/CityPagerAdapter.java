@@ -1,7 +1,6 @@
 package org.woheller69.lavatories.ui.viewPager;
 
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentManager;
@@ -11,14 +10,12 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import org.woheller69.lavatories.database.CityToWatch;
 import org.woheller69.lavatories.database.Lavatory;
 import org.woheller69.lavatories.database.SQLiteHelper;
-import org.woheller69.lavatories.services.UpdateDataService;
+import org.woheller69.lavatories.services.DataUpdater;
 import org.woheller69.lavatories.ui.CityFragment;
 import org.woheller69.lavatories.ui.updater.IUpdateableCityUI;
 
 import java.util.Collections;
 import java.util.List;
-
-import static androidx.core.app.JobIntentService.enqueueWork;
 
 public class CityPagerAdapter extends FragmentStateAdapter implements IUpdateableCityUI {
 
@@ -58,10 +55,7 @@ public class CityPagerAdapter extends FragmentStateAdapter implements IUpdateabl
     }
 
     public static void refreshSingleData(Context context, int cityId) {
-        Intent intent = new Intent(context, UpdateDataService.class);
-        intent.setAction(UpdateDataService.UPDATE_SINGLE_ACTION);
-        intent.putExtra("cityId",cityId);
-        enqueueWork(context, UpdateDataService.class, 0, intent);
+        DataUpdater.refresh(context, cityId);
     }
 
 
