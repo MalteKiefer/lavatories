@@ -19,6 +19,7 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.AdapterView;
 import android.widget.AutoCompleteTextView;
@@ -121,8 +122,17 @@ public class AddLocationDialogOmGeocodingAPI extends DialogFragment {
 
 
         webview = rootView.findViewById(R.id.webViewAddLocation);
-        webview.getSettings().setJavaScriptEnabled(true);
-        webview.getSettings().setUserAgentString(BuildConfig.APPLICATION_ID+"/"+BuildConfig.VERSION_NAME);
+        WebSettings webSettings = webview.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setUserAgentString(BuildConfig.APPLICATION_ID+"/"+BuildConfig.VERSION_NAME);
+        // Harden the WebView: it only runs the bundled local map, so deny any cross-origin
+        // or file-URL access, content access, auto-opened windows, geolocation and form data.
+        webSettings.setAllowFileAccessFromFileURLs(false);
+        webSettings.setAllowUniversalAccessFromFileURLs(false);
+        webSettings.setAllowContentAccess(false);
+        webSettings.setJavaScriptCanOpenWindowsAutomatically(false);
+        webSettings.setGeolocationEnabled(false);
+        webSettings.setSaveFormData(false);
         webview.setBackgroundColor(0x00000000);
         webview.setBackgroundResource(R.drawable.map_back);
 

@@ -3,8 +3,6 @@ package org.woheller69.lavatories.api.openstreetmap;
 import android.content.Context;
 import android.os.Handler;
 
-import android.util.Log;
-
 import com.android.volley.VolleyError;
 
 import org.json.JSONArray;
@@ -12,6 +10,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.woheller69.lavatories.R;
 import org.woheller69.lavatories.database.Lavatory;
+import org.woheller69.lavatories.ui.util.AppLog;
 import org.woheller69.lavatories.ui.util.UiUtils;
 import org.woheller69.lavatories.database.SQLiteHelper;
 import org.woheller69.lavatories.api.IDataExtractor;
@@ -109,7 +108,7 @@ public class OSMProcessHttpRequestToilets implements IProcessHttpRequest {
      */
     @Override
     public void processFailScenario(final VolleyError error) {
-        Log.d("Error", String.valueOf(error));
+        AppLog.d("Error", String.valueOf(error));
         UiUtils.showErrorToast(context, R.string.error_fetch_lavatories);
     }
 

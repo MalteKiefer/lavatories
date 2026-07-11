@@ -17,7 +17,6 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import androidx.viewpager2.widget.ViewPager2;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -36,6 +35,7 @@ import org.woheller69.lavatories.database.SQLiteHelper;
 import org.woheller69.lavatories.preferences.AppPreferencesManager;
 import org.woheller69.lavatories.ui.updater.IUpdateableCityUI;
 import org.woheller69.lavatories.ui.updater.ViewUpdater;
+import org.woheller69.lavatories.ui.util.AppLog;
 import org.woheller69.lavatories.ui.util.SimpleLocationListener;
 import org.woheller69.lavatories.ui.viewPager.CityPagerAdapter;
 import static org.woheller69.lavatories.database.SQLiteHelper.getWidgetCityID;
@@ -389,7 +389,7 @@ public class LavSeekerActivity extends NavigationActivity implements IUpdateable
         return new SimpleLocationListener() {
             @Override
             public void onLocationChanged(android.location.Location location) {
-                Log.d("GPS", "Location changed");
+                AppLog.d("GPS", "Location changed");
                 SQLiteHelper db = SQLiteHelper.getInstance(context);
                 CityToWatch city = db.getCityToWatch(getWidgetCityID(context));
                 city.setLatitude((float) location.getLatitude());
