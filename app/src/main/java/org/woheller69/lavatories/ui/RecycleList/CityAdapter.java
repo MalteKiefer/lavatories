@@ -203,8 +203,9 @@ public class CityAdapter extends RecyclerView.Adapter<CityAdapter.ViewHolder> {
             LinearLayoutManager layoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
             holder.recyclerView.setLayoutManager(layoutManager);
             holder.recyclerView.addItemDecoration(new DividerItemDecoration(holder.recyclerView.getContext(), DividerItemDecoration.VERTICAL));
-            LavatoriesAdapter adapter = new LavatoriesAdapter(lavatoryList, context);
+            LavatoriesAdapter adapter = new LavatoriesAdapter(context);
             holder.recyclerView.setAdapter(adapter);
+            adapter.submitList(lavatoryList);
             holder.recyclerView.setFocusable(false);
             holder.recyclerView.addOnItemTouchListener(new RecyclerItemClickListener(context, holder.recyclerView, new RecyclerItemClickListener.OnItemClickListener() {
                 @Override

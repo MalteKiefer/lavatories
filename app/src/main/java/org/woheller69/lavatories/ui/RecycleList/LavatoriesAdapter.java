@@ -2,8 +2,11 @@ package org.woheller69.lavatories.ui.RecycleList;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.content.SharedPreferences;
@@ -15,65 +18,78 @@ import android.widget.TextView;
 
 import org.woheller69.lavatories.R;
 import org.woheller69.lavatories.database.Lavatory;
-import java.util.List;
 
 //**
-// * Created by yonjuni on 02.01.17.
-// * Adapter for the horizontal listView for course of the day.
-// */import java.util.List;
+// * Adapter for the lavatories list. Uses ListAdapter/DiffUtil so item changes are diffed
+// * instead of triggering a full rebind.
+// */
+public class LavatoriesAdapter extends ListAdapter<Lavatory, LavatoriesAdapter.LavatoryViewHolder> {
 
-public class LavatoriesAdapter extends RecyclerView.Adapter<LavatoriesAdapter.LavatoryViewHolder> {
-
-    private List<Lavatory> lavatoryList;
-    private Context context;
+    private final Context context;
     private int selected = -1;
 
-//Adapter for Lavatories recycler view
-    LavatoriesAdapter(List<Lavatory> lavatoryList, Context context) {
+    private static final DiffUtil.ItemCallback<Lavatory> DIFF = new DiffUtil.ItemCallback<Lavatory>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull Lavatory a, @NonNull Lavatory b) {
+            return a.getUuid().equals(b.getUuid());
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull Lavatory a, @NonNull Lavatory b) {
+            return a.getDistance() == b.getDistance()
+                    && a.isWheelchair() == b.isWheelchair()
+                    && a.isBabyChanging() == b.isBabyChanging()
+                    && a.isPaid() == b.isPaid()
+                    && a.getOperator().equals(b.getOperator())
+                    && a.getOpeningHours().equals(b.getOpeningHours())
+                    && a.getAddress1().equals(b.getAddress1());
+        }
+    };
+
+    LavatoriesAdapter(Context context) {
+        super(DIFF);
         this.context = context;
-        this.lavatoryList = lavatoryList;
     }
 
-
+    @NonNull
     @Override
-    public LavatoryViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+    public LavatoryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_lavatory, parent, false);
         return new LavatoryViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(LavatoryViewHolder holder, int position) {
+        Lavatory lavatory = getItem(position);
 
-        holder.dist.setText(lavatoryList.get(position).getDistance()+" km");
+        holder.dist.setText(lavatory.getDistance() + " km");
         SharedPreferences prefManager = PreferenceManager.getDefaultSharedPreferences(context);
-        if (prefManager.getBoolean("pref_Debug",false)){
-            holder.address.setText((lavatoryList.get(position).getAddress1()).toUpperCase()+"\nOSM_ID: "+lavatoryList.get(position).getUuid()+"\n"+(position+1)+"/"+lavatoryList.size());
-        }else{
-            holder.address.setText((lavatoryList.get(position).getAddress1()).toUpperCase());
+        if (prefManager.getBoolean("pref_Debug", false)) {
+            holder.address.setText(lavatory.getAddress1().toUpperCase() + "\nOSM_ID: " + lavatory.getUuid() + "\n" + (position + 1) + "/" + getItemCount());
+        } else {
+            holder.address.setText(lavatory.getAddress1().toUpperCase());
         }
-        if (position == selected) holder.itemView.setBackground(ResourcesCompat.getDrawable(context.getResources(),R.drawable.rounded_highlight,context.getTheme()));
-        else holder.itemView.setBackground(ResourcesCompat.getDrawable(context.getResources(),R.drawable.rounded_transparent,context.getTheme()));
+        if (position == selected)
+            holder.itemView.setBackground(ResourcesCompat.getDrawable(context.getResources(), R.drawable.rounded_highlight, context.getTheme()));
+        else
+            holder.itemView.setBackground(ResourcesCompat.getDrawable(context.getResources(), R.drawable.rounded_transparent, context.getTheme()));
 
-        if (!lavatoryList.get(position).getOperator().trim().equals("")) {
-            holder.operator.setText(lavatoryList.get(position).getOperator().toUpperCase());
+        if (!lavatory.getOperator().trim().equals("")) {
+            holder.operator.setText(lavatory.getOperator().toUpperCase());
             holder.operator.setVisibility(View.VISIBLE);
-        }
-        else holder.operator.setVisibility(View.GONE);
+        } else holder.operator.setVisibility(View.GONE);
 
-        if (!lavatoryList.get(position).getOpeningHours().trim().equals("")) {
-            holder.openingHours.setText(lavatoryList.get(position).getOpeningHours());
+        if (!lavatory.getOpeningHours().trim().equals("")) {
+            holder.openingHours.setText(lavatory.getOpeningHours());
             holder.openingHours.setVisibility(View.VISIBLE);
-        }
-        else holder.openingHours.setVisibility(View.GONE);
+        } else holder.openingHours.setVisibility(View.GONE);
 
-        if (!lavatoryList.get(position).isPaid()) holder.paid.setImageIcon(null); else holder.paid.setImageResource(R.drawable.ic_paid_black_24dp);
-        if (!lavatoryList.get(position).isWheelchair()) holder.wheelchair.setImageIcon(null); else holder.wheelchair.setImageResource(R.drawable.ic_accessible_black_24dp);
-        if (!lavatoryList.get(position).isBabyChanging()) holder.babyChanging.setImageIcon(null); else holder.babyChanging.setImageResource(R.drawable.ic_baby_changing_station_black_24dp);
-    }
-
-    @Override
-    public int getItemCount() {
-        return lavatoryList.size();
+        if (!lavatory.isPaid()) holder.paid.setImageIcon(null);
+        else holder.paid.setImageResource(R.drawable.ic_paid_black_24dp);
+        if (!lavatory.isWheelchair()) holder.wheelchair.setImageIcon(null);
+        else holder.wheelchair.setImageResource(R.drawable.ic_accessible_black_24dp);
+        if (!lavatory.isBabyChanging()) holder.babyChanging.setImageIcon(null);
+        else holder.babyChanging.setImageResource(R.drawable.ic_baby_changing_station_black_24dp);
     }
 
     public void setSelected(int position) {
@@ -84,9 +100,8 @@ public class LavatoriesAdapter extends RecyclerView.Adapter<LavatoriesAdapter.La
     }
 
     public int getPosUUID(String id) {
-
-        for (int i=0;i<lavatoryList.size();i++){
-            if (lavatoryList.get(i).getUuid().equals(id)) return i;
+        for (int i = 0; i < getItemCount(); i++) {
+            if (getItem(i).getUuid().equals(id)) return i;
         }
         return 0;
     }
@@ -114,4 +129,3 @@ public class LavatoriesAdapter extends RecyclerView.Adapter<LavatoriesAdapter.La
         }
     }
 }
-
