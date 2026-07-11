@@ -42,7 +42,7 @@ public class VolleyHttpRequest implements IHttpRequest {
      */
     @Override
     public void make(String URL, HttpRequestType method, final IProcessHttpRequest requestProcessor) {
-        RequestQueue queue = Volley.newRequestQueue(context);
+        RequestQueue queue = RequestQueueSingleton.get(context);
 
         // Set the request method
         int requestMethod;
