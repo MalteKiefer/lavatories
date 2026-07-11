@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceManager;
 import com.google.android.material.navigation.NavigationView;
@@ -73,25 +74,23 @@ public class NavigationActivity extends AppCompatActivity implements OnNavigatio
 
         }
 
-    }
-
-    @Override
-    public void onBackPressed() {
-        DrawerLayout drawer = (DrawerLayout) findViewById(R.id.drawer_layout);
-        if (drawer.isDrawerOpen(GravityCompat.START)) {
-            drawer.closeDrawer(GravityCompat.START);
-        } else {
-            if (getNavigationDrawerID()!=R.id.nav_lavatories)
-            {
-                Intent intent = new Intent(this, LavSeekerActivity.class);
-                startActivity(intent);
-            }else{
-                Intent intent = new Intent();
-                intent.setAction(Intent.ACTION_MAIN);
-                intent.addCategory(Intent.CATEGORY_HOME);
-                startActivity(intent);
+        // Back handling via the dispatcher (onBackPressed() is deprecated). This also enables
+        // predictive back on Android 13+.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                DrawerLayout drawer = findViewById(R.id.drawer_layout);
+                if (drawer != null && drawer.isDrawerOpen(GravityCompat.START)) {
+                    drawer.closeDrawer(GravityCompat.START);
+                } else if (getNavigationDrawerID() != R.id.nav_lavatories) {
+                    startActivity(new Intent(NavigationActivity.this, LavSeekerActivity.class));
+                } else {
+                    Intent intent = new Intent(Intent.ACTION_MAIN);
+                    intent.addCategory(Intent.CATEGORY_HOME);
+                    startActivity(intent);
+                }
             }
-        }
+        });
     }
 
     protected int getNavigationDrawerID() {
