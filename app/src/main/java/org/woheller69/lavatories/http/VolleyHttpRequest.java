@@ -85,9 +85,9 @@ public class VolleyHttpRequest implements IHttpRequest {
                 return params;
             }
         };
-        stringRequest.setRetryPolicy(new DefaultRetryPolicy(5000,   //set timeout of 5s
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        stringRequest.setRetryPolicy(new DefaultRetryPolicy(30000,   //30s timeout to match the Overpass [timeout:25] server budget
+                2,                                                   //retry twice on timeout/transient errors
+                1.5f));                                              //back off between retries
         queue.add(stringRequest);
     }
 }
