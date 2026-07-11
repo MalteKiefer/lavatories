@@ -189,6 +189,13 @@ public class CityAdapter extends RecyclerView.Adapter<CityAdapter.ViewHolder> {
         }  else if (viewHolder.getItemViewType() == LAVATORIES) {
 
             LavatoryViewHolder holder = (LavatoryViewHolder) viewHolder;
+            //Allow retrying the fetch by tapping the header. This is useful when the list is
+            //empty after a failed or throttled request, where there is nothing to pull down
+            //to refresh.
+            holder.recyclerViewHeader.setOnClickListener(v -> {
+                CityPagerAdapter.refreshSingleData(context, cityID);
+                LavSeekerActivity.startRefreshAnimation();
+            });
             Marker highlightMarker = new Marker(holder.map);
             Marker positionMarker = new Marker(holder.map);
             highlightMarker.setIcon(ContextCompat.getDrawable(context, R.drawable.ic_highlight_32dp));
