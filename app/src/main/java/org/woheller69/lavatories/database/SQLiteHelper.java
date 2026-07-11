@@ -11,7 +11,6 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import androidx.preference.PreferenceManager;
 import org.woheller69.lavatories.preferences.AppPreferencesManager;
@@ -148,15 +147,10 @@ public class SQLiteHelper extends SQLiteOpenHelper {
         CityToWatch cityToWatch = new CityToWatch();
 
         if (cursor != null && cursor.moveToFirst()) {
-            cityToWatch.setId(Integer.parseInt(cursor.getString(0)));
-            cityToWatch.setCityId(Integer.parseInt(cursor.getString(1)));
-            cityToWatch.setCityName(cursor.getString(2));
-            cityToWatch.setLongitude(Float.parseFloat(cursor.getString(3)));
-            cityToWatch.setLatitude(Float.parseFloat(cursor.getString(4)));
-            cityToWatch.setRank(Integer.parseInt(cursor.getString(5)));
-
+            cityToWatch = cursorToCity(cursor);
             cursor.close();
-        }        return cityToWatch;
+        }
+        return cityToWatch;
     }
 
 
@@ -175,19 +169,9 @@ public class SQLiteHelper extends SQLiteOpenHelper {
                         " FROM " + TABLE_CITIES_TO_WATCH
                 , new String[]{});
 
-        CityToWatch cityToWatch;
-
         if (cursor.moveToFirst()) {
             do {
-                cityToWatch = new CityToWatch();
-                cityToWatch.setId(Integer.parseInt(cursor.getString(0)));
-                cityToWatch.setCityId(Integer.parseInt(cursor.getString(1)));
-                cityToWatch.setCityName(cursor.getString(2));
-                cityToWatch.setLongitude(Float.parseFloat(cursor.getString(3)));
-                cityToWatch.setLatitude(Float.parseFloat(cursor.getString(4)));
-                cityToWatch.setRank(Integer.parseInt(cursor.getString(5)));
-
-                cityToWatchList.add(cityToWatch);
+                cityToWatchList.add(cursorToCity(cursor));
             } while (cursor.moveToNext());
         }
 
@@ -290,48 +274,58 @@ public class SQLiteHelper extends SQLiteOpenHelper {
         if (cursor != null && cursor.moveToFirst()) {
             do {
                 lavatory = new Lavatory();
-                lavatory.setId(Integer.parseInt(cursor.getString(0)));
-                lavatory.setCity_id(Integer.parseInt(cursor.getString(1)));
-                lavatory.setTimestamp(Long.parseLong(cursor.getString(2)));
-                lavatory.setWheelchair(cursor.getString(3).equals("1"));
-                lavatory.setBabyChanging(cursor.getString(4).equals("1"));
-                lavatory.setPaid(cursor.getString(5).equals("1"));
+                lavatory.setId(cursor.getInt(0));
+                lavatory.setCity_id(cursor.getInt(1));
+                lavatory.setTimestamp(cursor.getLong(2));
+                lavatory.setWheelchair(cursor.getInt(3) == 1);
+                lavatory.setBabyChanging(cursor.getInt(4) == 1);
+                lavatory.setPaid(cursor.getInt(5) == 1);
                 lavatory.setOperator(cursor.getString(6));
                 lavatory.setOpeningHours(cursor.getString(7));
                 lavatory.setAddress1(cursor.getString(8));
                 lavatory.setAddress2(cursor.getString(9));
-                lavatory.setDistance(Double.parseDouble(cursor.getString(10)));
-                lavatory.setLatitude(Double.parseDouble(cursor.getString(11)));
-                lavatory.setLongitude(Double.parseDouble(cursor.getString(12)));
+                lavatory.setDistance(cursor.getDouble(10));
+                lavatory.setLatitude(cursor.getDouble(11));
+                lavatory.setLongitude(cursor.getDouble(12));
                 lavatory.setUuid(cursor.getString(13));
                 list.add(lavatory);
             } while (cursor.moveToNext());
 
             cursor.close();
         }
-        Comparator<Lavatory> comparator = (o1, o2) -> {
+        //Read the sort preferences once instead of on every comparison.
+        final String sortingPref = prefManager.getString("pref_sortingOption", "0");
+        final boolean specialSort = appPref.isSpecialLavatorySort();
+        list.sort((o1, o2) -> {
             int specialCompare;
-            String sortingPref = prefManager.getString("pref_sortingOption","0");
             switch (sortingPref) {
-                case "0":
-                    specialCompare = 0;
-                    break;
                 case "1":
                     specialCompare = Boolean.compare(o2.isBabyChanging(), o1.isBabyChanging());
                     break;
                 case "2":
                     specialCompare = Boolean.compare(o2.isWheelchair(), o1.isWheelchair());
                     break;
-                default: specialCompare = 0;
+                default:
+                    specialCompare = 0;
             }
+            if (specialCompare == 0 || !specialSort) {
+                return Double.compare(o1.getDistance(), o2.getDistance()); // sort by distance
+            }
+            return specialCompare; // sort by baby changing / wheelchair
+        });
+        return list;
+    }
 
-            if (specialCompare == 0 || !appPref.isSpecialLavatorySort())
-            {
-                return (int) (o1.getDistance()*1000 - o2.getDistance()*1000); // sort by dist
-            }
-            return specialCompare; // sort by Baby Changing / Wheel chair
-        };
-        list.sort(comparator);        return list;
+    /** Maps the current row of a CITIES_TO_WATCH cursor to a CityToWatch. */
+    private static CityToWatch cursorToCity(Cursor cursor) {
+        CityToWatch city = new CityToWatch();
+        city.setId(cursor.getInt(0));
+        city.setCityId(cursor.getInt(1));
+        city.setCityName(cursor.getString(2));
+        city.setLongitude(cursor.getFloat(3));
+        city.setLatitude(cursor.getFloat(4));
+        city.setRank(cursor.getInt(5));
+        return city;
     }
 
     public static int getWidgetCityID(Context context) {
