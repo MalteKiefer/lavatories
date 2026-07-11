@@ -6,18 +6,16 @@ import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
-import android.os.Handler;
 import androidx.preference.PreferenceManager;
 import androidx.core.app.JobIntentService;
-import android.widget.Toast;
 
 import org.woheller69.lavatories.R;
-import org.woheller69.lavatories.activities.NavigationActivity;
 import org.woheller69.lavatories.database.CityToWatch;
 import org.woheller69.lavatories.database.Lavatory;
 import org.woheller69.lavatories.database.SQLiteHelper;
 import org.woheller69.lavatories.api.IHttpRequest;
 import org.woheller69.lavatories.api.openstreetmap.OSMHttpRequestForToilets;
+import org.woheller69.lavatories.ui.util.UiUtils;
 
 import java.util.List;
 
@@ -52,13 +50,7 @@ public class UpdateDataService extends JobIntentService {
     @Override
     protected void onHandleWork(Intent intent) {
         if (!isOnline()) {
-            Handler h = new Handler(getApplicationContext().getMainLooper());
-            h.post(new Runnable() {
-                @Override
-                public void run() {
-                    if (NavigationActivity.isVisible) Toast.makeText(getApplicationContext(), getResources().getString(R.string.error_no_internet), Toast.LENGTH_LONG).show();
-                }
-            });
+            UiUtils.showErrorToast(getApplicationContext(), R.string.error_no_internet);
             return;
         }
 

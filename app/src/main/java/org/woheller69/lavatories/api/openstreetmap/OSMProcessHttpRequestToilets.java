@@ -4,7 +4,6 @@ import android.content.Context;
 import android.os.Handler;
 
 import android.util.Log;
-import android.widget.Toast;
 
 import com.android.volley.VolleyError;
 
@@ -12,8 +11,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.woheller69.lavatories.R;
-import org.woheller69.lavatories.activities.NavigationActivity;
 import org.woheller69.lavatories.database.Lavatory;
+import org.woheller69.lavatories.ui.util.UiUtils;
 import org.woheller69.lavatories.database.SQLiteHelper;
 import org.woheller69.lavatories.api.IDataExtractor;
 import org.woheller69.lavatories.api.IProcessHttpRequest;
@@ -73,9 +72,7 @@ public class OSMProcessHttpRequestToilets implements IProcessHttpRequest {
                 e.printStackTrace();
             }
         } else {
-            final String ERROR_MSG = context.getResources().getString(R.string.error_fetch_lavatories);
-            if (NavigationActivity.isVisible)
-                Toast.makeText(context, ERROR_MSG, Toast.LENGTH_LONG).show();
+            UiUtils.showErrorToast(context, R.string.error_fetch_lavatories);
         }
 
         List<List<Lavatory>> batches = new ArrayList<>();
@@ -113,13 +110,7 @@ public class OSMProcessHttpRequestToilets implements IProcessHttpRequest {
     @Override
     public void processFailScenario(final VolleyError error) {
         Log.d("Error", String.valueOf(error));
-        Handler h = new Handler(this.context.getMainLooper());
-        h.post(new Runnable() {
-            @Override
-            public void run() {
-                if (NavigationActivity.isVisible) Toast.makeText(context, context.getResources().getString(R.string.error_fetch_lavatories), Toast.LENGTH_LONG).show();
-            }
-        });
+        UiUtils.showErrorToast(context, R.string.error_fetch_lavatories);
     }
 
 }

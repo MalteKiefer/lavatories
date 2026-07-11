@@ -1,9 +1,15 @@
 package org.woheller69.lavatories.database;
 
+import java.util.Comparator;
+
 /**
  * This class is the database model for the lavatories.
  */
 public class Lavatory {
+
+    /** Orders lavatories by ascending distance. */
+    public static final Comparator<Lavatory> BY_DISTANCE =
+            (a, b) -> Double.compare(a.getDistance(), b.getDistance());
 
     private int id;
     private int city_id;

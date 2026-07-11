@@ -4,8 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.location.LocationManager;
-import android.os.Handler;
-import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
@@ -16,13 +14,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.woheller69.AndroidAddressFormatter.AndroidAddressFormatter;
 import org.woheller69.lavatories.R;
-import org.woheller69.lavatories.activities.NavigationActivity;
-
 import org.woheller69.lavatories.api.IProcessHttpRequest;
 import org.woheller69.lavatories.database.CityToWatch;
 import org.woheller69.lavatories.database.SQLiteHelper;
 import org.woheller69.lavatories.database.Lavatory;
 import org.woheller69.lavatories.ui.Help.StringFormatUtils;
+import org.woheller69.lavatories.ui.util.UiUtils;
 import org.woheller69.lavatories.ui.updater.ViewUpdater;
 
 import java.io.IOException;
@@ -112,7 +109,7 @@ public class OSMProcessHttpRequestAddress implements IProcessHttpRequest {
                 e.printStackTrace();
             }
 
-        Collections.sort(lavatories,(o1, o2) -> (int) (o1.getDistance()*1000 - o2.getDistance()*1000));
+        Collections.sort(lavatories, Lavatory.BY_DISTANCE);
 
         for (Lavatory lavatory : lavatories) {
             // add lavatories to the database (after sorting and removing entries with no position)
@@ -130,12 +127,6 @@ public class OSMProcessHttpRequestAddress implements IProcessHttpRequest {
      */
     @Override
     public void processFailScenario(final VolleyError error) {
-        Handler h = new Handler(this.context.getMainLooper());
-        h.post(new Runnable() {
-            @Override
-            public void run() {
-                if (NavigationActivity.isVisible) Toast.makeText(context, context.getResources().getString(R.string.error_fetch_lavatories), Toast.LENGTH_LONG).show();
-            }
-        });
+        UiUtils.showErrorToast(context, R.string.error_fetch_lavatories);
     }
 }

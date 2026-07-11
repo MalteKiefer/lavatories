@@ -36,6 +36,7 @@ import org.woheller69.lavatories.database.SQLiteHelper;
 import org.woheller69.lavatories.preferences.AppPreferencesManager;
 import org.woheller69.lavatories.ui.updater.IUpdateableCityUI;
 import org.woheller69.lavatories.ui.updater.ViewUpdater;
+import org.woheller69.lavatories.ui.util.SimpleLocationListener;
 import org.woheller69.lavatories.ui.viewPager.CityPagerAdapter;
 import static org.woheller69.lavatories.database.SQLiteHelper.getWidgetCityID;
 
@@ -385,7 +386,7 @@ public class LavSeekerActivity extends NavigationActivity implements IUpdateable
     }
 
     private LocationListener getNewLocationListener() {
-        return new LocationListener() {
+        return new SimpleLocationListener() {
             @Override
             public void onLocationChanged(android.location.Location location) {
                 Log.d("GPS", "Location changed");
@@ -407,19 +408,6 @@ public class LavSeekerActivity extends NavigationActivity implements IUpdateable
                 if (updateLocationButton != null && updateLocationButton.getActionView() != null) {
                     updateLocationButton.getActionView().clearAnimation();
                 }
-            }
-
-            @Deprecated
-            @Override
-            public void onStatusChanged(String provider, int status, Bundle extras) {
-            }
-
-            @Override
-            public void onProviderEnabled(String provider) {
-            }
-
-            @Override
-            public void onProviderDisabled(String provider) {
             }
         };
     }
