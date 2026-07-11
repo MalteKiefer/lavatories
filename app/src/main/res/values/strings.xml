@@ -61,7 +61,7 @@
     <string name="dialog_NO_button">No</string>
     <string name="dialog_Later_button">Maybe later</string>
     <string name="dialog_StarOnGitHub">Do you like this app? Please give a star on GitHub or buy the developer a coffee via PayPal.</string>
-    <string name="error_no_lavatory_found">No lavatories found</string>
+    <string name="error_no_lavatory_found">No lavatories found – tap to retry</string>
     <string name="action_position">Update Location</string>
     <string name="settings_GPS_manual">Manual update only</string>
     <string name="error_no_gps">Please turn on GPS</string>

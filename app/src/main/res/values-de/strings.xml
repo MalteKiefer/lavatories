@@ -59,7 +59,7 @@
     <string name="dialog_NO_button">Nein</string>
     <string name="dialog_Later_button">Vielleicht später</string>
     <string name="dialog_StarOnGitHub">Mögen Sie diese App? Bitte vergeben Sie einen Stern auf GitHub oder spendieren Sie dem Entwickler einen Kaffee über PayPal.</string>
-    <string name="error_no_lavatory_found">Keine Toilette gefunden</string>
+    <string name="error_no_lavatory_found">Keine Toilette gefunden – zum erneut Laden tippen</string>
     <string name="action_position">Position aktualisieren</string>
     <string name="settings_GPS_manual">Nur manuell aktualisieren</string>
     <string name="error_no_gps">Bitte GPS einschalten</string>
