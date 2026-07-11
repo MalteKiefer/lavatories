@@ -78,20 +78,30 @@ public class OSMProcessHttpRequestToilets implements IProcessHttpRequest {
                 Toast.makeText(context, ERROR_MSG, Toast.LENGTH_LONG).show();
         }
 
+        List<List<Lavatory>> batches = new ArrayList<>();
         List<Lavatory> lavatoriesBatch = new ArrayList<>();
-        for (Lavatory lavatory : lavatories){  //split into batches of 49 lavatories, which is the max for Nominatim API calls
+        for (Lavatory lavatory : lavatories){  //split into batches of 49, the max osm_ids for one Nominatim lookup
             lavatoriesBatch.add(lavatory);
             if (lavatoriesBatch.size()==49){
-                new OSMHttpRequestForAddress(context).perform(cityId, lavatoriesBatch);
+                batches.add(lavatoriesBatch);
                 lavatoriesBatch = new ArrayList<>();
             }
         }
-        // Flush the remaining lavatories. When the total is an exact multiple of
-        // 49 the last batch is already sent above, so only send a non-empty rest.
-        // When there are no lavatories at all, still send one (empty) request so
-        // the address processor clears the list and refreshes the UI.
+        // Add the remaining batch. When the total is an exact multiple of 49 the last full
+        // batch is already queued, so only add a non-empty rest. When there are no lavatories
+        // at all, still add one (empty) batch so the address processor clears the list and
+        // refreshes the UI.
         if (!lavatoriesBatch.isEmpty() || lavatories.isEmpty()) {
-            new OSMHttpRequestForAddress(context).perform(cityId, lavatoriesBatch);
+            batches.add(lavatoriesBatch);
+        }
+
+        //Nominatim's usage policy permits at most one request per second. In dense areas a
+        //single search can produce several batches; space the lookups out so we do not fire
+        //them all at once and violate the limit.
+        final Handler handler = new Handler(context.getMainLooper());
+        for (int i = 0; i < batches.size(); i++) {
+            final List<Lavatory> batch = batches.get(i);
+            handler.postDelayed(() -> new OSMHttpRequestForAddress(context).perform(cityId, batch), i * 1200L);
         }
     }
 
