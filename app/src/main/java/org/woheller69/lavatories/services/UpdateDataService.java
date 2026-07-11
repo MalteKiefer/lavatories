@@ -1,13 +1,16 @@
 package org.woheller69.lavatories.services;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Handler;
 import androidx.preference.PreferenceManager;
 import androidx.core.app.JobIntentService;
 import android.widget.Toast;
 
-import org.woheller69.lavatories.BuildConfig;
 import org.woheller69.lavatories.R;
 import org.woheller69.lavatories.activities.NavigationActivity;
 import org.woheller69.lavatories.database.CityToWatch;
@@ -16,9 +19,6 @@ import org.woheller69.lavatories.database.SQLiteHelper;
 import org.woheller69.lavatories.api.IHttpRequest;
 import org.woheller69.lavatories.api.openstreetmap.OSMHttpRequestForToilets;
 
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.URL;
 import java.util.List;
 
 /**
@@ -97,12 +97,16 @@ public class UpdateDataService extends JobIntentService {
     }
 
     private boolean isOnline() {
-        try {
-            URL url = new URL(BuildConfig.BASE_URL);
-            InetAddress inetAddress = InetAddress.getByName(url.getHost());
-            return inetAddress.isReachable(2000);
-        } catch (IOException | IllegalArgumentException e) {
-            return false;
-        }
+        // InetAddress.isReachable() relies on ICMP, which is frequently blocked and
+        // reports false negatives. Query the ConnectivityManager for a validated
+        // network with internet capability instead.
+        ConnectivityManager cm = (ConnectivityManager) getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return false;
+        Network network = cm.getActiveNetwork();
+        if (network == null) return false;
+        NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+        return caps != null
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 }
