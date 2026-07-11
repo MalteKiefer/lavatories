@@ -6,7 +6,8 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+
+import org.woheller69.lavatories.http.RequestQueueSingleton;
 
 /**
  * Created by MG on 04-03-2018.
@@ -16,27 +17,15 @@ import com.android.volley.toolbox.Volley;
  */
 
 public class geocodingApiCall {
-    private static geocodingApiCall mInstance;
-    private RequestQueue mRequestQueue;
     private static Context mCtx;
 
     public geocodingApiCall(Context ctx) {
         mCtx = ctx.getApplicationContext();
-        mRequestQueue = getRequestQueue();
-    }
-
-    public static synchronized geocodingApiCall getInstance(Context context) {
-        if (mInstance == null) {
-            mInstance = new geocodingApiCall(context);
-        }
-        return mInstance;
     }
 
     public RequestQueue getRequestQueue() {
-        if (mRequestQueue == null) {
-            mRequestQueue = Volley.newRequestQueue(mCtx.getApplicationContext());
-        }
-        return mRequestQueue;
+        // Share the single application-wide queue instead of creating a second one.
+        return RequestQueueSingleton.get(mCtx);
     }
 
     public <T> void addToRequestQueue(Request<T> req) {
@@ -45,9 +34,9 @@ public class geocodingApiCall {
 
     public static void make(Context ctx, String query, String url, String lang, Response.Listener<String>
             listener, Response.ErrorListener errorListener) {
-        url = url + query+"&language="+lang;
+        url = url + query + "&language=" + lang;
         StringRequest stringRequest = new StringRequest(Request.Method.GET, url,
                 listener, errorListener);
-        geocodingApiCall.getInstance(ctx).addToRequestQueue(stringRequest);
+        RequestQueueSingleton.get(ctx).add(stringRequest);
     }
 }
